@@ -122,24 +122,29 @@ SET(MISSION_CPUNAMES cpu1)
 
 # Skip cpu2 on the pc686_rtems5 configuration, as it becomes a resource drain
 # (the images on this configuration are much larger)
-if (NOT SIMULATION STREQUAL "i686-rtems5")
-    list(APPEND MISSION_CPUNAMES cpu2)
-endif ()
+#if (NOT SIMULATION STREQUAL "i686-rtems5")
+#    list(APPEND MISSION_CPUNAMES cpu2)
+#endif ()
 
 # The "cpu1" is a contrived example of a main processor, running
 # all the CFS apps.  RISCV-64 is selected as the platform
 # to line up with expectations of next-gen flight hardware.
+#SET(cpu1_PROCESSORID 1)
+#SET(cpu1_APPLIST ci_lab to_lab sch_lab)
+#SET(cpu1_SYSTEM riscv64-poky-linux)
+
 SET(cpu1_PROCESSORID 1)
 SET(cpu1_APPLIST ci_lab to_lab sch_lab)
-SET(cpu1_SYSTEM riscv64-poky-linux)
+SET(cpu1_SYSTEM native)
+SET(cpu1_PLATFORM default)
 
 # The "cpu2" is a contrived example of a helper system,
 # using a big-endian processor by default.  This emulates
 # a heterogeneous deployment where a big- and little-
 # endian processor must work together in the same system.
-SET(cpu2_PROCESSORID 2)
-SET(cpu2_APPLIST ci_lab to_lab sch_lab)
-SET(cpu2_SYSTEM mips32r2-poky-linux)
+#SET(cpu2_PROCESSORID 2)
+#SET(cpu2_APPLIST ci_lab to_lab sch_lab)
+#SET(cpu2_SYSTEM mips32r2-poky-linux)
 
 # the EDS build always uses runtime mids, so in this configuration
 # we can save a lot of resources by sharing the same platform config
