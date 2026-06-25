@@ -21,9 +21,11 @@ typedef struct
     uint8                    ActiveTransportId;
     uint32                   RunStatus;
     uint32                   LastUpdateAgeMs;
+    uint32                   LastStatusPublishAgeMs;
     uint32                   NominalTimeoutMs;
     uint32                   DegradedTimeoutMs;
     uint32                   LostTimeoutMs;
+    boolean                  StatusPublishPending;
 } telemetry_app_data_t;
 
 extern telemetry_app_data_t TelemetryAppData;

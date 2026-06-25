@@ -87,6 +87,8 @@ static int32 TELEMETRY_APP_InitData(void)
     TelemetryAppData.NominalTimeoutMs  = TELEMETRY_DEFAULT_NOMINAL_TIMEOUT_MS;
     TelemetryAppData.DegradedTimeoutMs = TELEMETRY_DEFAULT_DEGRADED_TIMEOUT_MS;
     TelemetryAppData.LostTimeoutMs     = TELEMETRY_DEFAULT_LOST_TIMEOUT_MS;
+    TelemetryAppData.LastStatusPublishAgeMs = 0xFFFFFFFFu;
+    TelemetryAppData.StatusPublishPending   = true;
 
     Status = CFE_MSG_Init(CFE_MSG_PTR(TelemetryAppData.HkTelemetry.TelemetryHeader),
                           CFE_SB_ValueToMsgId(TELEMETRY_APP_SEND_HK_MID_VALUE),
@@ -303,9 +305,29 @@ void TELEMETRY_APP_ResetCounters(void)
 
 void TELEMETRY_APP_ProcessGroundUpdate(uint32 UpdateAgeMs)
 {
+    boolean ShouldPublish;
+
     TelemetryAppData.LastUpdateAgeMs = UpdateAgeMs;
     TELEMETRY_APP_EvaluateLinkState(UpdateAgeMs);
-    TELEMETRY_APP_PublishStatus();
+
+    /*
+    ** Steady-state status downlink is limited to one publication per heartbeat
+    ** cycle. A new heartbeat cycle is detected when update_age_ms drops
+    ** relative to the last published value. State transitions still request an
+    ** immediate status publication.
+    */
+    ShouldPublish = TelemetryAppData.StatusPublishPending;
+    if (!ShouldPublish && UpdateAgeMs < TelemetryAppData.LastStatusPublishAgeMs)
+    {
+        ShouldPublish = true;
+    }
+
+    if (ShouldPublish)
+    {
+        TELEMETRY_APP_PublishStatus();
+        TelemetryAppData.LastStatusPublishAgeMs = UpdateAgeMs;
+        TelemetryAppData.StatusPublishPending   = false;
+    }
 }
 
 void TELEMETRY_APP_EvaluateLinkState(uint32 UpdateAgeMs)
@@ -344,6 +366,7 @@ void TELEMETRY_APP_TransitionState(telemetry_link_state_t NextState)
 
     TelemetryAppData.CurrentState = NextState;
     TelemetryAppData.HkTelemetry.link_state = (uint8)NextState;
+    TelemetryAppData.StatusPublishPending   = true;
 
     if (NextState == TELEMETRY_LINK_DEGRADED)
     {
